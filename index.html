@@ -589,6 +589,8 @@ function shCandidate(d){
   return null;
 }
 
+const exT=d=>(d[1]&&d[1][0]=='/'&&typeof d[4]=='string'&&d[4].length>5&&!VN_CHARS.test(d[4]))?d[4]:null;
+const EB=d=>exT(d)?'<button class="sp" data-a="sx">'+ic('volume',14)+' Nghe ví dụ</button>':'';
 const M={fc:['cards','Flashcard','Lật thẻ rồi tự chấm'],mc:['checkCircle','Trắc nghiệm','Chọn nghĩa đúng'],cl:['edit','Điền từ','Điền vào chỗ trống trong câu'],dc:['headphones','Chính tả','Nghe rồi gõ lại'],tr:['languages','Dịch Việt → Anh','Nhớ lại từ/cụm bằng tiếng Anh'],rv:['repeat','Âm → nhóm từ','Chọn nhóm từ chứa âm đó'],mp:['ear','Nghe phân biệt','Nghe một từ, chọn đúng từ trong cặp'],rd:['mic','Đọc to & chấm điểm','Nghe mẫu, đọc to, máy chấm điểm'],ct:['folder','Phân loại','Xếp vào đúng nhóm'],sy:['target','Âm tiết nhấn','Chạm vào âm tiết được nhấn'],ar:['blocks','Sắp xếp câu','Ghép từ thành câu đúng'],er:['search','Sửa lỗi','Chạm vào từ sai'],fi:['pencil','Điền dạng đúng','Gõ dạng đúng của từ'],sh:['mic','Shadowing','Đọc theo mẫu, luyện nói']};
 let S=null,K=null,P=[];
 
@@ -1316,8 +1318,8 @@ function cfg(){
 const FC2=(d,hd)=>{
   const f=S.flip?' flipped':'';
   const fr=REV?('<div class="big">'+esc(d[3])+'</div>'):hd;
-  const bk=REV?(hd+'<p class="ex">'+esc(d[4])+'</p>'+WM(d)):
-               ('<span class="tag">'+d[2]+'</span><div class="big">'+esc(d[3])+'</div><p class="ex">'+esc(d[4])+'</p>'+WM(d));
+  const bk=REV?(hd+'<p class="ex">'+esc(d[4])+'</p>'+EB(d)+WM(d)):
+               ('<span class="tag">'+d[2]+'</span><div class="big">'+esc(d[3])+'</div><p class="ex">'+esc(d[4])+'</p>'+EB(d)+WM(d));
   return '<div class="fc'+f+'" data-a="flip"><div class="fci">'+
     '<div class="face ff">'+fr+'<small class="sub">Chạm để lật thẻ</small></div>'+
     '<div class="face fk">'+bk+'</div>'+
@@ -1357,7 +1359,7 @@ function lst(){
       it+='<button class="li-btn '+(m.n?'on':'')+'" data-a="note" data-idx="'+realIdx+'" aria-label="Ghi chú">'+ic('pencil',14)+'</button>';
       it+='</div></div>';
       it+='<div style="margin-top:6px;color:var(--text);font-size:13.5px">'+esc(x[3]||'')+'</div>';
-      if(x[4]) it+='<div class="ex">'+esc(x[4])+'</div>';
+      if(x[4]) it+='<div class="ex">'+esc(x[4])+(exT(x)?' <button class="li-btn" data-x="'+realIdx+'" aria-label="Nghe ví dụ" style="display:inline-grid;vertical-align:middle;width:26px;height:26px">'+ic('volume',13)+'</button>':'')+'</div>';
       if(m.n && EDIT_IDX!==realIdx){
         it+='<div class="note-box">'+ic('pencil',12)+'<span>'+esc(m.n)+'</span></div>';
       }
@@ -1534,7 +1536,7 @@ function show(){
   } else if(m=='mc'){
     if(!S.opts||S.optFor!==d){const P=DK[K].d.filter(x=>x!==d&&x[3]!==d[3]),g=P.filter(x=>x[5]&&x[5]==d[5]);S.opts=sh([d[3]].concat(d[6]||[...new Set(sh(g).concat(sh(P)).map(x=>x[3]))].slice(0,3)));S.optFor=d}
     h+='<div class="card"><span class="sub">'+(DK[K].q||'Chọn nghĩa đúng')+'</span>'+head+(HT(d[0]).h&&!r?HB(esc(HT(d[0]).h)):'')+'</div><div class="opts">'+S.opts.map((o,k)=>'<button class="opt '+(r?(o==d[3]?'good':(k==r.k?'bad':'')):'')+'" data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div>';
-    if(r)h+=WM(d)+'<p class="ex">'+esc(d[4])+'</p><button class="cta" data-a="next">Tiếp</button>';
+    if(r)h+=WM(d)+'<p class="ex">'+esc(d[4])+'</p>'+EB(d)+'<button class="cta" data-a="next">Tiếp</button>';
   } else {
     const b=m=='cl'?blank(d):null,tg=m=='cl'?b[1]:m=='fi'?d[3]:cl(d[0]);
     if(m=='cl')h+='<div class="card"><p class="sent">'+esc(b[0])+'<u>'+(r?esc(b[1]):'&nbsp;')+'</u>'+esc(b[2])+'</p>'+(r?'':HB('Gợi ý: '+esc(d[3])+' · bắt đầu bằng “‘'+esc(tg[0])+'” · '+tg.split(' ').length+' từ'))+'</div>';
@@ -1542,7 +1544,7 @@ function show(){
     else if(m=='fi')h+='<div class="card"><p class="sent">'+esc(HT(d[0]).m)+'</p><span class="sub">Gõ từ/cụm còn thiếu để hoàn thành câu</span>'+(r?'':HB('Dạng của từ trong ngoặc: '+esc(d[2])+(HT(d[0]).h?' · '+esc(HT(d[0]).h):'')))+'</div>';
     else h+='<div class="card"><button class="sp" data-a="say">'+ic('volume',16)+' Nghe</button><button class="sp" data-a="slow">'+ic('volume',14)+' Chậm</button><span class="sub">Gõ lại từ/cụm bạn nghe được</span></div>';
     if(!r)h+='<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án..."><div class="row"><button data-a="reveal">Xem đáp án</button><button class="good" data-a="check">'+ic('check',14)+' Kiểm tra</button></div>';
-    else h+='<div class="fb '+(r.ok?'good':'bad')+'">'+(r.ok?'Đúng rồi!':'Chưa đúng. Đáp án:')+' <b>'+esc(tg)+'</b> '+esc(d[1])+'<br>'+esc(m=='fi'||m=='tr'?d[4]:d[3])+WM(d)+'</div><button class="cta" data-a="next">Tiếp</button>';
+    else h+='<div class="fb '+(r.ok?'good':'bad')+'">'+(r.ok?'Đúng rồi!':'Chưa đúng. Đáp án:')+' <b>'+esc(tg)+'</b> '+esc(d[1])+'<br>'+esc(m=='fi'||m=='tr'?d[4]:d[3])+WM(d)+'</div>'+EB(d)+'<button class="cta" data-a="next">Tiếp</button>';
   }
   $('#app').innerHTML=h;
   const i=$('#in');if(i)i.focus();
@@ -1584,11 +1586,12 @@ document.addEventListener('input',e=>{
 });
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-m],[data-a],[data-k],[data-n],[data-b],[data-w],[data-s],[data-u],[data-o]');
+  const b=e.target.closest('[data-m],[data-a],[data-k],[data-n],[data-b],[data-w],[data-s],[data-u],[data-x],[data-o]');
   if(!b)return;
   if(b.dataset.o){const parts=b.dataset.o.split(':');setOpt(parts[0],parts[1]);return cfg()}
   if(b.dataset.s){N=+b.dataset.s;return home()}
   if(b.dataset.u){say(cl(DK[K].d[+b.dataset.u][0]));return}
+  if(b.dataset.x){const t=exT(DK[K].d[+b.dataset.x]);if(t)say(t,.85);return}
   if(b.dataset.b!==undefined){return go(pth(P.slice(0,+b.dataset.b)))}
   if(b.dataset.n!==undefined){const c=node().c[+b.dataset.n];return go(c.c?pth(P.concat(+b.dataset.n)):'d-'+c.k)}
   if(b.dataset.m)return go('s-'+K+'-'+b.dataset.m);
@@ -1638,6 +1641,7 @@ document.addEventListener('click',e=>{
   else if(a=='decks')rb(pth((pp(K)||[]).slice(0,-1)));
   else if(a=='home'){if(K==='today'){K=null;go('n')}else rb('d-'+K)}
   else if(a=='say')say(cl(d[0]));
+  else if(a=='sx'){const t=d&&exT(d);if(t)say(t,.85)}
   else if(a=='slow')say(cl(d[0]),.55);
   else if(a=='flip'){S.flip=!S.flip;const c=document.querySelector('.fc');if(c)c.classList.toggle('flipped',S.flip);else show()}
   else if(a=='yes'||a=='no'){const c=document.querySelector('.fc');if(c){if(!S.busy){S.busy=1;c.classList.add(a==='yes'?'oR':'oL');setTimeout(()=>{if(S&&S.q[S.i]===d)mark(d,a==='yes',{},true)},170)}}else mark(d,a==='yes',{},true)}
